@@ -9,11 +9,18 @@ function App() {
     const [robots, setRobots] = useState([]);
     const [searchfield, setSearchfield] = useState('');
     const [count, setCount] = useState(0);
+    const [loadFailed, setLoadFailed] = useState(false);
 
     useEffect(()=> {
         fetch('https://jsonplaceholder.typicode.com/users')
-            .then(response => response.json())
-            .then(users => setRobots(users));
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Server answered ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(users => setRobots(users))
+            .catch(() => setLoadFailed(true));
         console.log(count);
     },[count])
 
@@ -25,7 +32,9 @@ function App() {
         return robot.name.toLowerCase().includes(searchfield.toLowerCase());
     })
     return !robots.length ?
-        <h1 className="tc">Loading...</h1> :
+        <h1 className="tc">
+            {loadFailed ? 'Could not load the robots. Check your connection and reload the page.' : 'Loading...'}
+        </h1> :
         (
             <div className="tc">
                 <h1 className="f1">RoboFriends</h1>
